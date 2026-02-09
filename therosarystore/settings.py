@@ -9,24 +9,56 @@ https://docs.djangoproject.com/en/6.0/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.0/ref/settings/
 """
+import environ
 
 from pathlib import Path
+# from django.utils.csp import CSP
+from django.utils.translation import gettext_lazy as _
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+env = environ.Env(
+    # <key>=(<casting>, <default-value>),
+    SECRET_KEY=(
+        str,
+        'django-insecure-xhe^u)!!%d(u96imcxm%keaicy%$sp78%r^rp_ay@5&z077zk1'
+    ),
+
+    DEBUG=(bool, False),
+
+    EMAIL_HOST=(str, 'localhost'),
+    EMAIL_PORT=(int, 25),
+    EMAIL_HOST_USER=(str, ''),
+    EMAIL_HOST_PASSWORD=(str, ''),
+    EMAIL_USE_TLS=(bool, False),
+    EMAIL_USE_SSL=(bool, False),
+
+    DEFAULT_FROM_EMAIL=(str, 'no-reply@therosarystore.pt'),
+
+    ALLOWED_HOSTS=(list, ['*']),
+
+    DATABASE_URL=(str, 'sqlite:///db.sqlite3'),
+
+    STATIC_ROOT=(str, BASE_DIR / 'static'),
+    MEDIA_ROOT=(str, BASE_DIR / 'media'),
+
+    RECAPTCHA_SITE_KEY=(str, ''),
+    RECAPTCHA_SECRET_KEY=(str, '')
+)
+
+env.read_env(BASE_DIR / '.env')  # Reads the .env file and loads the environment variables
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-xhe^u)!!%d(u96imcxm%keaicy%$sp78%r^rp_ay@5&z077zk1'
+SECRET_KEY = env('SECRET_KEY')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = env('DEBUG')
 
-ALLOWED_HOSTS = []
-
+ALLOWED_HOSTS = env('ALLOWED_HOSTS')
 
 # Application definition
 
@@ -41,6 +73,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -49,12 +82,67 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
+
+X_FRAME_OPTIONS = 'SAMEORIGIN'
+
+XS_SHARING_ALLOWED_METHODS = ['HEAD', 'GET', 'OPTIONS',]
+
+# SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+# SECURE_HSTS_PRELOAD = True
+# SECURE_HSTS_SECONDS = 31536000  # 1 year
+
+# SECURE_CSP = {
+#     'default-src': [
+#         CSP.SELF
+#     ],
+#     'script-src': [
+#         CSP.SELF,
+#         CSP.UNSAFE_INLINE,  # django admin uses inline scripts
+#         # f"'nonce-{request.csp_nonce}'",  # For inline scripts with nonce
+#         '*.google.com',
+#         '*.gstatic.com',
+#     ],
+#     'style-src': [
+#         CSP.SELF,
+#         CSP.UNSAFE_INLINE,
+#         'https://fonts.googleapis.com',
+#     ],
+#     'font-src': [
+#         CSP.SELF,
+#         'https://fonts.gstatic.com',
+#     ],
+#     'img-src': [
+#         CSP.SELF,
+#         'data:',
+#         '*.openstreetmap.org',
+#     ],
+#     'connect-src': [
+#         CSP.SELF,
+#     ],
+#     'frame-src': [
+#         CSP.SELF,
+#         '*.google.com',
+#     ],
+#     'frame-ancestors': [
+#         CSP.NONE,
+#     ],
+#     'media-src': [
+#         CSP.SELF,
+#     ],
+#     'object-src': [
+#         CSP.NONE,
+#     ]
+# }
+
 ROOT_URLCONF = 'therosarystore.urls'
 
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [
+            BASE_DIR / 'templates',
+            BASE_DIR / 'therosarystore' / 'templates',
+        ],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -68,6 +156,9 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'therosarystore.wsgi.application'
 
+SITE_ID = 1
+SITE_DOMAIN = 'therosarystore.pt'
+SITE_NAME = 'The Rosary Store'
 
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
@@ -79,6 +170,10 @@ DATABASES = {
     }
 }
 
+# LOGIN_URL = 'login'
+# LOGOUT_URL = 'logout'
+# LOGIN_REDIRECT_URL = 'welcome'  # Redirect after login
+# LOGOUT_REDIRECT_URL = 'home'    # Redirect after logout
 
 # Password validation
 # https://docs.djangoproject.com/en/6.0/ref/settings/#auth-password-validators
@@ -102,6 +197,19 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/6.0/topics/i18n/
 
+LANGUAGES = [
+    (
+        'en-us', _('English (United States)')
+    ),
+    (
+        'pt-pt', _('Portuguese (Portugal)')
+    ),
+]
+
+LOCALE_PATHS = [
+    BASE_DIR / 'locale'
+]
+
 LANGUAGE_CODE = 'en-us'
 
 TIME_ZONE = 'UTC'
@@ -115,3 +223,25 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
 STATIC_URL = 'static/'
+
+STATIC_ROOT = env('STATIC_ROOT')
+
+STATICFILES_DIRS = [
+    BASE_DIR / 'assets',
+]
+
+# Media files (Uploaded files)
+# https://docs.djangoproject.com/en/5.0/ref/settings/#media-root
+# https://docs.djangoproject.com/en/5.0/ref/settings/#media-url
+MEDIA_ROOT = env('MEDIA_ROOT')
+
+MEDIA_URL = 'media/'
+
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
+}

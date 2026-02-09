@@ -1,9 +1,0 @@
-[project]
-name = "therosarystore"
-version = "0.1.0"
-description = "The Rosary Store is an online store that offers a wide variety of rosaries and related products. We are dedicated to providing high-quality rosaries that cater to the needs and preferences of our customers. From brother to brother with grace, and love."
-readme = "README.md"
-requires-python = ">=3.14"
-dependencies = [
-    "django>=6.0.2",
-]

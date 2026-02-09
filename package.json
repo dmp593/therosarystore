@@ -1,0 +1,25 @@
+{
+  "name": "therosarystore",
+  "version": "1.0.0",
+  "description": "",
+  "homepage": "https://github.com/dmp593/therosarystore#readme",
+  "bugs": {
+    "url": "https://github.com/dmp593/therosarystore/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dmp593/therosarystore.git"
+  },
+  "license": "MIT",
+  "author": "Daniel Pinto <dmp593@gmail.com>",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "dev": "npx @tailwindcss/cli -i ./style.css -o ./assets/css/style.css --optimize --watch",
+    "prod": "npx @tailwindcss/cli -i ./style.css -o ./assets/css/style.css --minify"
+  },
+  "dependencies": {
+    "@tailwindcss/cli": "^4.1.18",
+    "tailwindcss": "^4.1.18"
+  }
+}

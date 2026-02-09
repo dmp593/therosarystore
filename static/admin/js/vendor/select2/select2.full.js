@@ -1,0 +1,1 @@
+/Users/dmp593/Code/personal/therosarystore/.venv/lib/python3.14/site-packages/django/contrib/admin/static/admin/js/vendor/select2/select2.full.js
